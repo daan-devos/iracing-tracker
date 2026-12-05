@@ -1,0 +1,71 @@
+"""Data Access-laag: alle SQL voor de tabel laps."""
+
+from laptracker.domain import Car, Lap, Track
+
+# Gemeenschappelijk begin van de queries die een lap samen met zijn track
+# en auto ophalen. De kolomvolgorde is belangrijk voor _split_row().
+SELECT_LAP_DETAILS = """
+    SELECT t.id, t.name, t.configuration, t.country,
+           c.id, c.name, c.car_class,
+           l.id, l.track_id, l.car_id, l.lap_ms, l.driven_on,
+           l.conditions, l.notes
+    FROM laps l
+    JOIN tracks t ON t.id = l.track_id
+    JOIN cars c ON c.id = l.car_id
+"""
+
+
+def _split_row(row):
+    """Splitst een rij uit SELECT_LAP_DETAILS in (Track, Car, Lap)."""
+    track = Track.from_row(row[0:4])
+    car = Car.from_row(row[4:7])
+    lap = Lap.from_row(row[7:14])
+    return track, car, lap
+
+
+class LapRepository:
+    """Opslaan en opvragen van laptijden in de database."""
+
+    def __init__(self, db):
+        self.db = db
+
+    def add(self, lap):
+        """Voegt een lap toe en geeft hem terug met zijn nieuwe id."""
+        lap_id, _ = self.db.execute(
+            """
+            INSERT INTO laps (track_id, car_id, lap_ms, driven_on, conditions, notes)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (
+                lap.track_id,
+                lap.car_id,
+                lap.lap_ms,
+                lap.driven_on.isoformat(),   # datum als tekst 'YYYY-MM-DD'
+                lap.conditions,
+                lap.notes,
+            ),
+        )
+        lap.id = lap_id
+        return lap
+
+    def get_by_id(self, lap_id):
+        """Geeft de lap met dit id, of None als die niet bestaat."""
+        row = self.db.fetch_one(
+            """
+            SELECT id, track_id, car_id, lap_ms, driven_on, conditions, notes
+            FROM laps
+            WHERE id = ?
+            """,
+            (lap_id,),
+        )
+        if row is None:
+            return None
+        return Lap.from_row(row)
+
+    def get_by_track(self, track_id):
+        """Alle laps op één track, snelste eerst, als lijst van (Track, Car, Lap)."""
+        rows = self.db.fetch_all(
+            SELECT_LAP_DETAILS + " WHERE l.track_id = ? ORDER BY l.lap_ms",
+            (track_id,),
+        )
+        return [_split_row(row) for row in rows]
