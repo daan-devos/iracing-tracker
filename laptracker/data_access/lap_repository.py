@@ -69,3 +69,30 @@ class LapRepository:
             (track_id,),
         )
         return [_split_row(row) for row in rows]
+
+    def get_fastest_per_track(self):
+        """De snelste lap per track, als lijst van (Track, Car, Lap).
+
+        De subquery zoekt per track de kleinste laptijd. Rijden twee laps
+        exact dezelfde snelste tijd, dan worden ze allebei getoond.
+        """
+        rows = self.db.fetch_all(
+            SELECT_LAP_DETAILS
+            + """
+            WHERE l.lap_ms = (
+                SELECT MIN(l2.lap_ms)
+                FROM laps l2
+                WHERE l2.track_id = l.track_id
+            )
+            ORDER BY t.name, t.configuration
+            """
+        )
+        return [_split_row(row) for row in rows]
+
+    def get_fastest_time(self, track_id):
+        """Snelste laptijd in ms op een track, of None als er nog geen is."""
+        row = self.db.fetch_one(
+            "SELECT MIN(lap_ms) FROM laps WHERE track_id = ?",
+            (track_id,),
+        )
+        return row[0]
