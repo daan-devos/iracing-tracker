@@ -74,6 +74,8 @@ class Menu:
             "4": ("Track toevoegen", self.add_track),
             "5": ("Auto toevoegen", self.add_car),
             "6": ("Tracks en auto's bekijken", self.show_tracks_and_cars),
+            "7": ("Laptijd wijzigen", self.update_lap),
+            "8": ("Laptijd verwijderen", self.delete_lap),
         }
 
     def run(self):
@@ -146,6 +148,38 @@ class Menu:
         print(f"Opgeslagen: {lap.lap_time()} op {track.full_name()} met {car.name}.")
         if is_record:
             print("Nieuw trackrecord!")
+
+    def choose_lap(self):
+        """Toont de laps van een gekozen track en laat er één kiezen."""
+        track = self.choose_track()
+        results = self.service.laps_for_track(track.id)
+        print_title(f"Laps op {track.full_name()}")
+        print_lap_table(results, show_track=False)
+        if not results:
+            raise ValueError("Op deze track zijn nog geen laps.")
+        lap = self.service.get_lap(ask_int("Id van de lap"))
+        if lap.track_id != track.id:
+            raise ValueError(f"Lap {lap.id} hoort niet bij deze track.")
+        return lap
+
+    def update_lap(self):
+        lap = self.choose_lap()
+        print_title(f"Lap {lap.id} wijzigen (Enter = niet wijzigen)")
+        lap_time = ask_text("Laptijd", lap.lap_time())
+        date_text = ask_text("Datum", lap.driven_on.strftime(DATE_FORMAT))
+        conditions = ask_text("Omstandigheden (dry/wet)", lap.conditions)
+        notes = ask_text("Notitie", lap.notes)
+
+        lap = self.service.update_lap(lap.id, lap_time, date_text, conditions, notes)
+        print(f"Lap {lap.id} gewijzigd: {lap}")
+
+    def delete_lap(self):
+        lap = self.choose_lap()
+        if ask_yes_no(f"Lap {lap.id} ({lap.lap_time()}) echt verwijderen?"):
+            self.service.delete_lap(lap.id)
+            print(f"Lap {lap.id} verwijderd.")
+        else:
+            print("Niets verwijderd.")
 
     def add_track(self):
         print_title("Nieuwe track")

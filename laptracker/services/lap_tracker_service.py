@@ -117,3 +117,30 @@ class LapTrackerService:
     def fastest_per_track(self):
         """De snelste lap per track als lijst van (Track, Car, Lap)."""
         return self.laps.get_fastest_per_track()
+
+    def get_lap(self, lap_id):
+        lap = self.laps.get_by_id(lap_id)
+        if lap is None:
+            raise ValueError(f"Er bestaat geen lap met id {lap_id}.")
+        return lap
+
+    def update_lap(self, lap_id, lap_time_text="", date_text="",
+                   conditions="", notes=None):
+        """Wijzigt een lap. Lege tekst (of None bij notes) = niet wijzigen."""
+        lap = self.get_lap(lap_id)
+
+        if lap_time_text.strip():
+            lap.lap_ms = parse_lap_time(lap_time_text)
+        if date_text.strip():
+            lap.driven_on = parse_date(date_text)
+        if conditions.strip():
+            lap.conditions = check_conditions(conditions)
+        if notes is not None:
+            lap.notes = notes.strip()
+
+        self.laps.update(lap)
+        return lap
+
+    def delete_lap(self, lap_id):
+        if not self.laps.delete(lap_id):
+            raise ValueError(f"Er bestaat geen lap met id {lap_id}.")

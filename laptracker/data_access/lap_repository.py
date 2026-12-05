@@ -96,3 +96,26 @@ class LapRepository:
             (track_id,),
         )
         return row[0]
+
+    def update(self, lap):
+        """Slaat de gewijzigde gegevens van een bestaande lap op."""
+        _, rowcount = self.db.execute(
+            """
+            UPDATE laps
+            SET lap_ms = ?, driven_on = ?, conditions = ?, notes = ?
+            WHERE id = ?
+            """,
+            (
+                lap.lap_ms,
+                lap.driven_on.isoformat(),
+                lap.conditions,
+                lap.notes,
+                lap.id,
+            ),
+        )
+        return rowcount == 1
+
+    def delete(self, lap_id):
+        """Verwijdert een lap. Geeft True als er een rij verwijderd werd."""
+        _, rowcount = self.db.execute("DELETE FROM laps WHERE id = ?", (lap_id,))
+        return rowcount == 1
