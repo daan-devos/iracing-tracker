@@ -1,0 +1,27 @@
+# Virtual environment (wordt niet meegeleverd)
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Instellingen met lokale/gevoelige gegevens (voorbeeld: .env.example)
+.env
+
+# Database en exports (voorbeelddatabase wordt apart via Toledo ingeleverd)
+*.db
+*.sqlite
+*.sqlite3
+data/
+exports/
+
+# Spyder / IDE
+.spyproject/
+.vscode/
+.idea/
+
+# Besturingssysteem
+.DS_Store
+Thumbs.db
