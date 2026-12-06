@@ -5,6 +5,7 @@ en toont het resultaat. Er staat hier geen SQL en geen businesslogica.
 """
 
 from laptracker.services.lap_tracker_service import DATE_FORMAT
+from laptracker.services.report_service import FORMATS
 
 
 def ask_text(question, default=""):
@@ -64,8 +65,9 @@ def print_lap_table(results, show_track=True):
 class Menu:
     """Hoofdmenu van de applicatie."""
 
-    def __init__(self, service):
+    def __init__(self, service, report_service):
         self.service = service
+        self.report_service = report_service
         # Menukeuze -> (omschrijving, methode)
         self.options = {
             "1": ("Snelste lap per track", self.show_fastest_per_track),
@@ -76,6 +78,7 @@ class Menu:
             "6": ("Tracks en auto's bekijken", self.show_tracks_and_cars),
             "7": ("Laptijd wijzigen", self.update_lap),
             "8": ("Laptijd verwijderen", self.delete_lap),
+            "9": ("Rapport exporteren (CSV/Excel)", self.export_report),
         }
 
     def run(self):
@@ -203,3 +206,18 @@ class Menu:
         print_title("Auto's")
         for car in self.service.list_cars():
             print(f"{car.id:>4}. {car}")
+
+    def export_report(self):
+        print_title("Rapport exporteren")
+        print("  1. Snelste lap per track")
+        print("  2. Alle laps (Excel: met extra blad 'Statistieken')")
+        report = ask_text("Welk rapport", "1")
+        file_format = ask_text(f"Formaat ({'/'.join(FORMATS)})", "xlsx").lower()
+
+        if report == "1":
+            path = self.report_service.export_fastest_per_track(file_format)
+        elif report == "2":
+            path = self.report_service.export_all_laps(file_format)
+        else:
+            raise ValueError("Kies 1 of 2.")
+        print(f"Rapport opgeslagen: {path}")

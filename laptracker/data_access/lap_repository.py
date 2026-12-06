@@ -70,6 +70,14 @@ class LapRepository:
         )
         return [_split_row(row) for row in rows]
 
+    def get_all_details(self):
+        """Alle laps, gesorteerd per track en dan op tijd, als (Track, Car, Lap)."""
+        rows = self.db.fetch_all(
+            SELECT_LAP_DETAILS
+            + " ORDER BY t.name, t.configuration, l.lap_ms"
+        )
+        return [_split_row(row) for row in rows]
+
     def get_fastest_per_track(self):
         """De snelste lap per track, als lijst van (Track, Car, Lap).
 

@@ -118,6 +118,10 @@ class LapTrackerService:
         """De snelste lap per track als lijst van (Track, Car, Lap)."""
         return self.laps.get_fastest_per_track()
 
+    def all_laps(self):
+        """Alle laps als lijst van (Track, Car, Lap)."""
+        return self.laps.get_all_details()
+
     def get_lap(self, lap_id):
         lap = self.laps.get_by_id(lap_id)
         if lap is None:

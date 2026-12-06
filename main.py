@@ -3,6 +3,7 @@
 from laptracker.config import Settings
 from laptracker.data_access.database import Database
 from laptracker.services.lap_tracker_service import LapTrackerService
+from laptracker.services.report_service import ReportService
 from laptracker.ui.menu import Menu
 
 
@@ -17,7 +18,8 @@ def main():
     db.create_tables()
 
     service = LapTrackerService(db)
-    menu = Menu(service)
+    report_service = ReportService(service, settings.export_folder)
+    menu = Menu(service, report_service)
     try:
         menu.run()
     except (KeyboardInterrupt, EOFError):
