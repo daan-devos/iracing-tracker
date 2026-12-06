@@ -29,7 +29,7 @@ op welke track het snelst is.
 
 ## Installatie
 
-Vereist: **Python 3.10 of hoger** en **Git**.
+Vereist: **Python 3.12 of hoger** en **Git**.
 
 ```bash
 # 1. Repository clonen
